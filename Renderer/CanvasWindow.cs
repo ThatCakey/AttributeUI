@@ -1,0 +1,202 @@
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
+using Silk.NET.Windowing;
+using SkiaSharp;
+
+namespace AttributeUIRenderer;
+
+///Resizable Silk.NET OpenGL window that presents a SkiaSharp-rendered canvas.
+public sealed class CanvasWindow : IDisposable
+{
+    private const string VertexShaderSource = """
+        #version 330 core
+        out vec2 vUV;
+        const vec2 positions[3] = vec2[](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+        void main()
+        {
+            vec2 position = positions[gl_VertexID];
+            vUV = vec2((position.x + 1.0) * 0.5, (1.0 - position.y) * 0.5);
+            gl_Position = vec4(position, 0.0, 1.0);
+        }
+        """;
+
+    private const string FragmentShaderSource = """
+        #version 330 core
+        in vec2 vUV;
+        out vec4 outputColor;
+        uniform sampler2D uCanvas;
+        void main() { outputColor = texture(uCanvas, vUV); }
+        """;
+
+    private readonly IWindow _window;
+    private readonly Action<SKCanvas, CanvasFrame> _draw;
+    private GL? _gl;
+    private SKBitmap? _bitmap;
+    private uint _texture;
+    private uint _vertexArray;
+    private uint _program;
+    private int _textureUniform;
+    private int _width;
+    private int _height;
+    private double _elapsedSeconds;
+    private bool _disposed;
+
+    /// <summary>The underlying Silk.NET window for application-specific event handling.</summary>
+    public IWindow NativeWindow => _window;
+
+    /// <param name="options">Window configuration; defaults to a 960×640 resizable OpenGL window.</param>
+    /// <param name="draw">Application drawing callback. Defaults to <see cref="CanvasDrawing.DrawCanvas"/>.</param>
+    public CanvasWindow(CanvasWindowOptions? options = null, Action<SKCanvas, CanvasFrame>? draw = null)
+    {
+        options ??= new CanvasWindowOptions();
+        _draw = draw ?? CanvasDrawing.DrawCanvas;
+        WindowOptions windowOptions = options.CreateWindowOptions();
+        _width = Math.Max(1, windowOptions.Size.X);
+        _height = Math.Max(1, windowOptions.Size.Y);
+
+        _window = Window.Create(windowOptions);
+        options.ConfigureWindow?.Invoke(_window);
+        _window.Load += OnLoad;
+        _window.FramebufferResize += OnFramebufferResize;
+        _window.Render += OnRender;
+        _window.Closing += OnClosing;
+    }
+
+    /// <summary>Run the native window event loop.</summary>
+    public void Run() => _window.Run();
+
+    private void OnLoad()
+    {
+        _gl = GL.GetApi(_window);
+        _gl.GenVertexArrays(1, out _vertexArray);
+        _gl.BindVertexArray(_vertexArray);
+
+        _program = CreateProgram();
+        _textureUniform = _gl.GetUniformLocation(_program, "uCanvas");
+        _texture = _gl.GenTexture();
+        _gl.BindTexture(TextureTarget.Texture2D, _texture);
+        _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Linear);
+        _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
+        _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
+        _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
+        _gl.PixelStore(PixelStoreParameter.UnpackAlignment, 1);
+
+        Vector2D<int> framebuffer = _window.FramebufferSize;
+        ResizeCanvas(framebuffer.X, framebuffer.Y);
+    }
+
+    private void OnFramebufferResize(Vector2D<int> size) => ResizeCanvas(size.X, size.Y);
+
+    private unsafe void ResizeCanvas(int width, int height)
+    {
+        _width = Math.Max(1, width);
+        _height = Math.Max(1, height);
+        if (_gl is null)
+        {
+            return;
+        }
+
+        _bitmap?.Dispose();
+        _bitmap = new SKBitmap(new SKImageInfo(_width, _height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        _gl.Viewport(0, 0, (uint)_width, (uint)_height);
+        _gl.BindTexture(TextureTarget.Texture2D, _texture);
+        _gl.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba8, (uint)_width, (uint)_height, 0,
+            PixelFormat.Rgba, PixelType.UnsignedByte, (void*)0);
+    }
+
+    private unsafe void OnRender(double deltaSeconds)
+    {
+        if (_gl is null || _bitmap is null)
+        {
+            return;
+        }
+
+        _elapsedSeconds += deltaSeconds;
+        using (var canvas = new SKCanvas(_bitmap))
+        {
+            _draw(canvas, new CanvasFrame(_width, _height, _elapsedSeconds, deltaSeconds));
+            canvas.Flush();
+        }
+
+        _gl.Clear(ClearBufferMask.ColorBufferBit);
+        _gl.UseProgram(_program);
+        _gl.ActiveTexture(TextureUnit.Texture0);
+        _gl.BindTexture(TextureTarget.Texture2D, _texture);
+        _gl.Uniform1(_textureUniform, 0);
+        _gl.TexSubImage2D(TextureTarget.Texture2D, 0, 0, 0, (uint)_width, (uint)_height,
+            PixelFormat.Rgba, PixelType.UnsignedByte, (void*)_bitmap.GetPixels());
+        _gl.BindVertexArray(_vertexArray);
+        _gl.DrawArrays(PrimitiveType.Triangles, 0, 3);
+    }
+
+    private uint CreateProgram()
+    {
+        uint vertexShader = CompileShader(ShaderType.VertexShader, VertexShaderSource);
+        uint fragmentShader = CompileShader(ShaderType.FragmentShader, FragmentShaderSource);
+        uint program = _gl!.CreateProgram();
+        _gl.AttachShader(program, vertexShader);
+        _gl.AttachShader(program, fragmentShader);
+        _gl.LinkProgram(program);
+        _gl.GetProgram(program, ProgramPropertyARB.LinkStatus, out int linked);
+        string log = _gl.GetProgramInfoLog(program);
+        _gl.DeleteShader(vertexShader);
+        _gl.DeleteShader(fragmentShader);
+
+        if (linked == 0)
+        {
+            _gl.DeleteProgram(program);
+            throw new InvalidOperationException($"OpenGL shader program linking failed: {log}");
+        }
+
+        return program;
+    }
+
+    private uint CompileShader(ShaderType type, string source)
+    {
+        uint shader = _gl!.CreateShader(type);
+        _gl.ShaderSource(shader, source);
+        _gl.CompileShader(shader);
+        _gl.GetShader(shader, ShaderParameterName.CompileStatus, out int compiled);
+        if (compiled == 0)
+        {
+            string log = _gl.GetShaderInfoLog(shader);
+            _gl.DeleteShader(shader);
+            throw new InvalidOperationException($"OpenGL {type} compilation failed: {log}");
+        }
+
+        return shader;
+    }
+
+    private void OnClosing() => DisposeGraphicsResources();
+
+    private void DisposeGraphicsResources()
+    {
+        _bitmap?.Dispose();
+        _bitmap = null;
+        if (_gl is null)
+        {
+            return;
+        }
+
+        if (_program != 0) _gl.DeleteProgram(_program);
+        if (_texture != 0) _gl.DeleteTexture(_texture);
+        if (_vertexArray != 0) _gl.DeleteVertexArray(_vertexArray);
+        _program = 0;
+        _texture = 0;
+        _vertexArray = 0;
+        _gl.Dispose();
+        _gl = null;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        DisposeGraphicsResources();
+        _window.Dispose();
+        _disposed = true;
+    }
+}
