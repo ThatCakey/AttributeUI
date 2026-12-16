@@ -1,0 +1,27 @@
+// Head contains main view settings, overridable by subviews unless marked with emphasis "#!"
+[Head] {
+    #! Window.Title = "Main View | AttributeUI"
+    View.ViewBehaviour = Flex
+}
+
+// Body is the main view of the document
+[Body] {
+    [Text] { "Hello World" }
+    [Image](source = "Sample.png")
+}
+
+// Styling for view, overridable unless marked with emphasis; can also be loaded via source parameter from an .atml file
+[Style] {
+    [Body] {
+        BackgroundColor = #201f20
+    }
+    [Text] {
+        Color = #e8e8e8
+        TextSize = 24px
+        Position = CenterAligned
+    }
+    [Image] {
+        Position = CenterAligned
+        Width = 50vw
+    }
+}

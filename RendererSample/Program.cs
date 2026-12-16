@@ -26,7 +26,7 @@ static void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
         TextSize = 36,
         IsAntialias = true
     };
-    canvas.DrawText("Hello from the consuming app", 48, 76, titlePaint);
+    canvas.DrawText("Hello from the render sample app", 48, 76, titlePaint);
 
     using var infoPaint = new SKPaint
     {
