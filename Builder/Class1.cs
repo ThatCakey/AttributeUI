@@ -8,6 +8,16 @@ public class Window
 
 }
 
+public class View
+{
+
+}
+
+public class UIElement
+{
+
+}
+
 
 //how would it even work? well like this...
     //user creates a window object
