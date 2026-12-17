@@ -9,4 +9,9 @@
     <AssemblyName>AttributeUI</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../Renderer/AttributeUIRenderer.csproj" />
+  </ItemGroup>
+
+
 </Project>
