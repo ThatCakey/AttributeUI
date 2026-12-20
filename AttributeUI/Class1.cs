@@ -4,10 +4,10 @@ using SkiaSharp;
 
 namespace AttributeUI;
 
-public class Window
+public class AttributeWindow
 {
     private CanvasWindowOptions WindowOptions;
-    public Window(CanvasWindowOptions options)
+    public AttributeWindow(CanvasWindowOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -18,8 +18,6 @@ public class Window
     }
 
     static void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
-
-
     {
         canvas.Clear(new SKColor(24, 28, 38));
 
