@@ -10,4 +10,11 @@ var options = new CanvasWindowOptions
     ConfigureWindow = window => window.Closing += () => Console.WriteLine("Canvas window closed.")
 };
 
-AttributeWindow mainwindow = new AttributeWindow(options);
+using var mainWindow = new AttributeWindow(options);
+mainWindow.Initialize();
+
+while (mainWindow.PumpFrame())
+{
+    Console.WriteLine("tihihi");
+    // Run application logic here; the window is pumped once per iteration.
+}

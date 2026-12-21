@@ -39,10 +39,14 @@ public sealed class CanvasWindow : IDisposable
     private int _width;
     private int _height;
     private double _elapsedSeconds;
+    private bool _initialized;
     private bool _disposed;
 
     /// <summary>The underlying Silk.NET window for application-specific event handling.</summary>
     public IWindow NativeWindow => _window;
+
+    /// <summary>Whether the native window is requesting to close.</summary>
+    public bool IsClosing => _window.IsClosing;
 
     /// <param name="options">Window configuration; defaults to a 960×640 resizable OpenGL window.</param>
     /// <param name="draw">Application drawing callback. Defaults to <see cref="CanvasDrawing.DrawCanvas"/>.</param>
@@ -62,7 +66,52 @@ public sealed class CanvasWindow : IDisposable
         _window.Closing += OnClosing;
     }
 
-    /// <summary>Run the native window event loop.</summary>
+    /// <summary>Initialize the native window without starting a blocking event loop.</summary>
+    public void Initialize()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_initialized)
+        {
+            throw new InvalidOperationException("The window has already been initialized.");
+        }
+
+        _window.Initialize();
+        _initialized = true;
+    }
+
+    /// <summary>Process one event/update/render frame. Returns false once the window is closing.</summary>
+    public bool PumpFrame()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("Initialize the window before pumping frames.");
+        }
+
+        _window.DoEvents();
+        if (_window.IsClosing)
+        {
+            return false;
+        }
+
+        _window.DoUpdate();
+        if (_window.IsClosing)
+        {
+            return false;
+        }
+
+        _window.DoRender();
+        return !_window.IsClosing;
+    }
+
+    /// <summary>Request that the native window close.</summary>
+    public void Close()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _window.Close();
+    }
+
+    /// <summary>Run the native window's blocking event loop.</summary>
     public void Run() => _window.Run();
 
     private void OnLoad()

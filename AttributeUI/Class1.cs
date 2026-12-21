@@ -4,18 +4,29 @@ using SkiaSharp;
 
 namespace AttributeUI;
 
-public class AttributeWindow
+public sealed class AttributeWindow : IDisposable
 {
-    private CanvasWindowOptions WindowOptions;
+    private readonly CanvasWindow _window;
+
     public AttributeWindow(CanvasWindowOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-
-        WindowOptions = options;
-
-        using var app = new CanvasWindow(options, DrawCanvas);
-        app.Run();
+        _window = new CanvasWindow(options, DrawCanvas);
     }
+
+    /// <summary>Whether the window is requesting to close.</summary>
+    public bool IsClosing => _window.IsClosing;
+
+    /// <summary>Initialize the native window without blocking.</summary>
+    public void Initialize() => _window.Initialize();
+
+    /// <summary>Process one window frame and return false when the window is closing.</summary>
+    public bool PumpFrame() => _window.PumpFrame();
+
+    /// <summary>Request that the window close.</summary>
+    public void Close() => _window.Close();
+
+    public void Dispose() => _window.Dispose();
 
     static void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
     {
