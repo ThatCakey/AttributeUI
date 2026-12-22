@@ -6,6 +6,7 @@ namespace AttributeUI;
 public class AttributeView
 {
     public readonly string _ViewName;
+    public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
     public AttributeView(string ViewName)
     {
         _ViewName = ViewName;
@@ -13,7 +14,7 @@ public class AttributeView
 
     public List<AttributeUIElement> _ViewElements = new()
     {
-        new(SKColors.DarkRed)
+        new()
     };
 
     public void DrawView(SKCanvas canvas, CanvasFrame frame)
@@ -28,9 +29,11 @@ public class AttributeView
         };
         canvas.DrawText($"Its the \"{_ViewName}\" view! ", 48, 76, titlePaint);
 
+        Purview = new ScreenArea(new Vector2(0,0),new Vector2(frame.Width, frame.Height));
 
         foreach (AttributeUIElement element in _ViewElements)
         {
+            element.UpdatePurview(Purview);
             element.DrawElement(canvas, frame);
         }
 
