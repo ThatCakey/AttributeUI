@@ -6,15 +6,21 @@ var options = new CanvasWindowOptions
     Title = "AttributeUI Sample",
     Width = 1100,
     Height = 720,
-    VSync = true,
-    ConfigureWindow = window => window.Closing += () => Console.WriteLine("Canvas window closed.")
+    VSync = true
 };
 
 using var mainWindow = new AttributeWindow(options);
-mainWindow.Initialize();
 
-while (mainWindow.PumpFrame())
+mainWindow.Startup += () =>
 {
-    Console.WriteLine("tihihi");
-    // Run application logic here; the window is pumped once per iteration.
-}
+    Console.WriteLine("Canvas window started.");
+};
+
+mainWindow.Update += deltaSeconds =>
+{
+    // Update application/UI state here. Keep this callback short.
+};
+
+mainWindow.Closing += () => Console.WriteLine("Canvas window closed.");
+
+mainWindow.Run();
