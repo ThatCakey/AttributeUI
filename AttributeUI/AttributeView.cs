@@ -23,18 +23,11 @@ public class AttributeView
         using var titlePaint = new SKPaint
         {
             Color = SKColors.White,
-            TextSize = 36,
+            TextSize = 24,
             IsAntialias = true
         };
         canvas.DrawText($"Its the \"{_ViewName}\" view! ", 48, 76, titlePaint);
 
-        using var infoPaint = new SKPaint
-        {
-            Color = new SKColor(170, 190, 215),
-            TextSize = 18,
-            IsAntialias = true
-        };
-        canvas.DrawText($"{frame.Width} × {frame.Height} px  |  {frame.ElapsedSeconds:F1}s", 48, 112, infoPaint);
 
         foreach (AttributeUIElement element in _ViewElements)
         {
