@@ -8,6 +8,8 @@ public sealed class AttributeWindow : IDisposable
 {
 	private readonly CanvasWindow _window;
 
+	public AttributeView? _WindowView;
+
 	public AttributeWindow(CanvasWindowOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);
@@ -16,6 +18,18 @@ public sealed class AttributeWindow : IDisposable
 		_window.NativeWindow.Update += deltaSeconds => Update?.Invoke(deltaSeconds);
 		_window.NativeWindow.Closing += () => Closing?.Invoke();
 	}
+	public AttributeWindow(CanvasWindowOptions options, AttributeView WindowView)
+	{
+		ArgumentNullException.ThrowIfNull(options);
+		_window = new CanvasWindow(options, DrawCanvas);
+		_window.NativeWindow.Load += () => Startup?.Invoke();
+		_window.NativeWindow.Update += deltaSeconds => Update?.Invoke(deltaSeconds);
+		_window.NativeWindow.Closing += () => Closing?.Invoke();
+
+		_WindowView = WindowView;
+	}
+
+	#region Window lifecycle
 
 	/// <summary>Raised after the native window and renderer are initialized.</summary>
 	public event Action? Startup;
@@ -25,7 +39,6 @@ public sealed class AttributeWindow : IDisposable
 
 	/// <summary>Raised when the window is closing.</summary>
 	public event Action? Closing;
-
 
 	/// <summary>Whether the window is requesting to close.</summary>
 	public bool IsClosing => _window.IsClosing;
@@ -44,7 +57,17 @@ public sealed class AttributeWindow : IDisposable
 
 	public void Dispose() => _window.Dispose();
 
-	static void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
+	#endregion
+
+	private void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
+	{
+		if (_WindowView == null) NoViewDraw(canvas, frame);
+
+		else _WindowView.DrawView(canvas, frame);
+
+	}
+
+	static void NoViewDraw(SKCanvas canvas, CanvasFrame frame)
 	{
 		canvas.Clear(new SKColor(24, 28, 38));
 
@@ -54,7 +77,7 @@ public sealed class AttributeWindow : IDisposable
 			TextSize = 36,
 			IsAntialias = true
 		};
-		canvas.DrawText("Hello from the render sample app", 48, 76, titlePaint);
+		canvas.DrawText("No View was provided to render :c", 48, 76, titlePaint);
 
 		using var infoPaint = new SKPaint
 		{
@@ -63,10 +86,6 @@ public sealed class AttributeWindow : IDisposable
 			IsAntialias = true
 		};
 		canvas.DrawText($"{frame.Width} × {frame.Height} px  |  {frame.ElapsedSeconds:F1}s", 48, 112, infoPaint);
-
-		using var circlePaint = new SKPaint { Color = new SKColor(100, 181, 246), IsAntialias = true };
-		canvas.DrawCircle(frame.Width * 0.5f, frame.Height * 0.55f, 70, circlePaint);
-
 	}
 
 }

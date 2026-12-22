@@ -9,7 +9,9 @@ var options = new CanvasWindowOptions
     VSync = true
 };
 
-using var mainWindow = new AttributeWindow(options);
+var view = new AttributeView("Window");
+
+using var mainWindow = new AttributeWindow(options, view);
 
 mainWindow.Startup += () =>
 {
