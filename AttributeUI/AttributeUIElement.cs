@@ -9,21 +9,22 @@ public class AttributeUIElement
 
     public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
 
+    public Positioner Position = new Relative(0.1, 0.1, 0.5, 0.5);
     public AttributeUIElement()
     {
 
     }
 
-    public void UpdatePurview(ScreenArea Parent)
+    public void UpdatePurview(ScreenArea Parent, CanvasFrame frame)
     {
-        Purview = (Parent / 2) + new Vector2(Parent.Width/4, Parent.Height/4);
+        Purview = Position.GetPurview(Parent, frame);
 
 
         foreach (var child in Children)
         {
             if (child == this) throw new InvalidOperationException($"You're your own grandpa :/ ({this} has itself as a child)");
 
-            child.UpdatePurview(Purview);
+            child.UpdatePurview(Purview, frame);
         }
     }
 

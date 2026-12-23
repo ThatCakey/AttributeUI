@@ -33,7 +33,7 @@ public class AttributeView
 
         foreach (AttributeUIElement element in _ViewElements)
         {
-            element.UpdatePurview(Purview);
+            element.UpdatePurview(Purview, frame);
             element.DrawElement(canvas, frame);
         }
 
