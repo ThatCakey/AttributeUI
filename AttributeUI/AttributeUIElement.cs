@@ -6,19 +6,18 @@ namespace AttributeUI;
 public class AttributeUIElement
 {
     List<AttributeUIElement> Children = new();
-
     public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
-
-    public Positioner Position = new Relative(0.1, 0.1, 0.5, 0.5);
-    public AttributeUIElement()
+    public Positioner Position = new Positioner();
+    
+	public AttributeUIElement(Positioner? position = null, List<AttributeUIElement>? children = null)
     {
-
+        if (children != null) Children = children;
+        if (position != null) Position = position;
     }
 
     public void UpdatePurview(ScreenArea Parent, CanvasFrame frame)
     {
         Purview = Position.GetPurview(Parent, frame);
-
 
         foreach (var child in Children)
         {
@@ -32,7 +31,8 @@ public class AttributeUIElement
     {
         using var paint = new SKPaint
         {
-            Color = SKColors.BlueViolet,
+            Color = SKColors.Goldenrod,
+			
             IsAntialias = true
         };
 
