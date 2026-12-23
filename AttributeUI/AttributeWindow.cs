@@ -85,7 +85,11 @@ public sealed class AttributeWindow : IDisposable
 			TextSize = 18,
 			IsAntialias = true
 		};
-		canvas.DrawText($"{frame.Width} × {frame.Height} px  |  {frame.ElapsedSeconds:F1}s", 48, 112, infoPaint);
+		canvas.DrawText(
+			$"{frame.Width} × {frame.Height} UI units ({frame.PixelWidth} × {frame.PixelHeight} px)  |  {frame.ElapsedSeconds:F1}s",
+			48,
+			112,
+			infoPaint);
 	}
 
 }

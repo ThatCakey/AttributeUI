@@ -30,6 +30,7 @@ public sealed class CanvasWindow : IDisposable
 
     private readonly IWindow _window;
     private readonly Action<SKCanvas, CanvasFrame> _draw;
+    private readonly float _designDpi;
     private GL? _gl;
     private SKBitmap? _bitmap;
     private uint _texture;
@@ -38,6 +39,8 @@ public sealed class CanvasWindow : IDisposable
     private int _textureUniform;
     private int _width;
     private int _height;
+    private int _logicalWidth;
+    private int _logicalHeight;
     private double _elapsedSeconds;
     private bool _initialized;
     private bool _disposed;
@@ -53,10 +56,18 @@ public sealed class CanvasWindow : IDisposable
     public CanvasWindow(CanvasWindowOptions? options = null, Action<SKCanvas, CanvasFrame>? draw = null)
     {
         options ??= new CanvasWindowOptions();
+        if (!float.IsFinite(options.DesignDpi) || options.DesignDpi <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "DesignDpi must be a finite value greater than zero.");
+        }
+
+        _designDpi = options.DesignDpi;
         _draw = draw ?? CanvasDrawing.DrawCanvas;
         WindowOptions windowOptions = options.CreateWindowOptions();
-        _width = Math.Max(1, windowOptions.Size.X);
-        _height = Math.Max(1, windowOptions.Size.Y);
+        _logicalWidth = Math.Max(1, windowOptions.Size.X);
+        _logicalHeight = Math.Max(1, windowOptions.Size.Y);
+        _width = _logicalWidth;
+        _height = _logicalHeight;
 
         _window = Window.Create(windowOptions);
         options.ConfigureWindow?.Invoke(_window);
@@ -131,10 +142,18 @@ public sealed class CanvasWindow : IDisposable
         _gl.PixelStore(PixelStoreParameter.UnpackAlignment, 1);
 
         Vector2D<int> framebuffer = _window.FramebufferSize;
+        UpdateLogicalSize();
         ResizeCanvas(framebuffer.X, framebuffer.Y);
     }
 
     private void OnFramebufferResize(Vector2D<int> size) => ResizeCanvas(size.X, size.Y);
+
+    private void UpdateLogicalSize()
+    {
+        Vector2D<int> size = _window.Size;
+        _logicalWidth = Math.Max(1, size.X);
+        _logicalHeight = Math.Max(1, size.Y);
+    }
 
     private unsafe void ResizeCanvas(int width, int height)
     {
@@ -161,9 +180,25 @@ public sealed class CanvasWindow : IDisposable
         }
 
         _elapsedSeconds += deltaSeconds;
+        UpdateLogicalSize();
+        float dpiScaleX = _width / (float)_logicalWidth;
+        float dpiScaleY = _height / (float)_logicalHeight;
+        float designScaleX = dpiScaleX * 96f / _designDpi;
+        float designScaleY = dpiScaleY * 96f / _designDpi;
+        int uiWidth = Math.Max(1, (int)Math.Round(_width / designScaleX));
+        int uiHeight = Math.Max(1, (int)Math.Round(_height / designScaleY));
         using (var canvas = new SKCanvas(_bitmap))
         {
-            _draw(canvas, new CanvasFrame(_width, _height, _elapsedSeconds, deltaSeconds));
+            canvas.Scale(designScaleX, designScaleY);
+            _draw(canvas, new CanvasFrame(
+                uiWidth,
+                uiHeight,
+                _elapsedSeconds,
+                deltaSeconds,
+                _width,
+                _height,
+                designScaleX,
+                designScaleY));
             canvas.Flush();
         }
 

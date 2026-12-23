@@ -11,6 +11,9 @@ public sealed class CanvasWindowOptions
     public int Height { get; init; } = 640;
     public bool VSync { get; init; } = true;
 
+    /// <summary>Design-space DPI used by UI coordinates. 96 is the standard logical-DPI baseline.</summary>
+    public float DesignDpi { get; init; } = 96f;
+
     /// <summary>Customize any Silk.NET window option after the defaults are applied.</summary>
     public Func<WindowOptions, WindowOptions>? ConfigureWindowOptions { get; init; }
 

@@ -34,7 +34,11 @@ static void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
         TextSize = 18,
         IsAntialias = true
     };
-    canvas.DrawText($"{frame.Width} × {frame.Height} px  |  {frame.ElapsedSeconds:F1}s", 48, 112, infoPaint);
+    canvas.DrawText(
+        $"{frame.Width} × {frame.Height} UI units ({frame.PixelWidth} × {frame.PixelHeight} px)  |  {frame.ElapsedSeconds:F1}s",
+        48,
+        112,
+        infoPaint);
 
     using var circlePaint = new SKPaint { Color = new SKColor(100, 181, 246), IsAntialias = true };
     canvas.DrawCircle(frame.Width * 0.5f, frame.Height * 0.55f, 70, circlePaint);

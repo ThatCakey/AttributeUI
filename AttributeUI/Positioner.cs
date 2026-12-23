@@ -14,16 +14,16 @@ public class Positioner
 
 public class Absolute : Positioner
 {
-    /// <summary>Left edge in canvas pixels.</summary>
+    /// <summary>Left edge in design-DPI units, measured from the canvas origin.</summary>
     public int X { get; set; }
 
-    /// <summary>Top edge in canvas pixels.</summary>
+    /// <summary>Top edge in design-DPI units, measured from the canvas origin.</summary>
     public int Y { get; set; }
 
-    /// <summary>Width in canvas pixels.</summary>
+    /// <summary>Width in design-DPI units.</summary>
     public int Width { get; set; }
 
-    /// <summary>Height in canvas pixels.</summary>
+    /// <summary>Height in design-DPI units.</summary>
     public int Height { get; set; }
 
     public Absolute(int x = 0, int y = 0, int width = 0, int height = 0)
@@ -42,16 +42,16 @@ public class Absolute : Positioner
 
 public class Fixed : Positioner
 {
-    /// <summary>Left offset from the parent area's left edge, in pixels.</summary>
+    /// <summary>Left offset from the parent area's left edge, in design-DPI units.</summary>
     public int X { get; set; }
 
-    /// <summary>Top offset from the parent area's top edge, in pixels.</summary>
+    /// <summary>Top offset from the parent area's top edge, in design-DPI units.</summary>
     public int Y { get; set; }
 
-    /// <summary>Width in pixels.</summary>
+    /// <summary>Width in design-DPI units.</summary>
     public int Width { get; set; }
 
-    /// <summary>Height in pixels.</summary>
+    /// <summary>Height in design-DPI units.</summary>
     public int Height { get; set; }
 
     public Fixed(int x = 0, int y = 0, int width = 0, int height = 0)

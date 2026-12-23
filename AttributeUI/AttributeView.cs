@@ -12,29 +12,7 @@ public class AttributeView
         _ViewName = ViewName;
     }
 
-    public List<AttributeUIElement> _ViewElements = new()
-    {
-        //wow such ui
-        // A 500×500 dark-gray element, offset 50 pixels from the canvas origin.
-        new AttributeUIElement(
-            position: new Fixed(50, 50, 500, 500),
-            foregroundColor: SKColors.DarkGray,
-            children: new List<AttributeUIElement>
-            {
-                // Inset the child by 5% on each side, leaving 90% of the parent size.
-                new AttributeUIElement(
-                    position: new Relative(0.05, 0.05, 0.9, 0.9),
-                    children: new List<AttributeUIElement>
-                    {
-                        // A chartreuse panel, likewise inset within its parent.
-                        new Panel
-                        {
-                            Position = new Relative(0.05, 0.05, 0.9, 0.9),
-                            ForegroundColor = SKColors.Chartreuse
-                        }
-                    })
-            })
-    };
+    public List<AttributeUIElement> _ViewElements = new();
 
     public void DrawView(SKCanvas canvas, CanvasFrame frame)
     {
@@ -48,7 +26,7 @@ public class AttributeView
         };
         canvas.DrawText($"Its the \"{_ViewName}\" view! ", 48, 76, titlePaint);
 
-        Purview = new ScreenArea(new Vector2(0,0),new Vector2(frame.Width, frame.Height));
+        Purview = new ScreenArea(0, 0, frame.Width, frame.Height);
 
         foreach (AttributeUIElement element in _ViewElements)
         {
