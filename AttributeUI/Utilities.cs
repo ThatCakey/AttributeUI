@@ -114,6 +114,11 @@ public class Vector2
         _X = X;
         _Y = Y;
     }
+
+    public static explicit operator Vector2(System.Numerics.Vector2 value)
+    {
+        return new Vector2((int)value.X, (int)value.Y);
+    }
 }
 
 

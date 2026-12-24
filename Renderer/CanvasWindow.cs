@@ -1,4 +1,5 @@
 using Silk.NET.Maths;
+using Silk.NET.Input;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using SkiaSharp;
@@ -32,6 +33,7 @@ public sealed class CanvasWindow : IDisposable
     private readonly Action<SKCanvas, CanvasFrame> _draw;
     private readonly float _designDpi;
     private GL? _gl;
+    private IInputContext? _input;
     private SKBitmap? _bitmap;
     private uint _texture;
     private uint _vertexArray;
@@ -47,6 +49,30 @@ public sealed class CanvasWindow : IDisposable
 
     /// <summary>The underlying Silk.NET window for application-specific event handling.</summary>
     public IWindow NativeWindow => _window;
+
+    /// <summary>The Silk.NET input context, available after the window's Load event.</summary>
+    public IInputContext? InputContext => _input;
+
+    /// <summary>Raised when a key is pressed on any connected keyboard.</summary>
+    public event Action<Key>? KeyDown;
+
+    /// <summary>Raised when a key is released on any connected keyboard.</summary>
+    public event Action<Key>? KeyUp;
+
+    /// <summary>Raised when text is entered through a keyboard.</summary>
+    public event Action<char>? TextInput;
+
+    /// <summary>Raised when a mouse button is pressed.</summary>
+    public event Action<MouseButton>? MouseDown;
+
+    /// <summary>Raised when a mouse button is released.</summary>
+    public event Action<MouseButton>? MouseUp;
+
+    /// <summary>Raised when a mouse moves; coordinates are in native window units.</summary>
+    public event Action<System.Numerics.Vector2>? MouseMove;
+
+    /// <summary>Raised when a mouse wheel moves.</summary>
+    public event Action<System.Numerics.Vector2>? MouseScroll;
 
     /// <summary>Whether the native window is requesting to close.</summary>
     public bool IsClosing => _window.IsClosing;
@@ -127,6 +153,8 @@ public sealed class CanvasWindow : IDisposable
 
     private void OnLoad()
     {
+        InitializeInput();
+
         _gl = GL.GetApi(_window);
         _gl.GenVertexArrays(1, out _vertexArray);
         _gl.BindVertexArray(_vertexArray);
@@ -144,6 +172,26 @@ public sealed class CanvasWindow : IDisposable
         Vector2D<int> framebuffer = _window.FramebufferSize;
         UpdateLogicalSize();
         ResizeCanvas(framebuffer.X, framebuffer.Y);
+    }
+
+    private void InitializeInput()
+    {
+        _input = _window.CreateInput();
+
+        foreach (IKeyboard keyboard in _input.Keyboards)
+        {
+            keyboard.KeyDown += (_, key, _) => KeyDown?.Invoke(key);
+            keyboard.KeyUp += (_, key, _) => KeyUp?.Invoke(key);
+            keyboard.KeyChar += (_, character) => TextInput?.Invoke(character);
+        }
+
+        foreach (IMouse mouse in _input.Mice)
+        {
+            mouse.MouseDown += (_, button) => MouseDown?.Invoke(button);
+            mouse.MouseUp += (_, button) => MouseUp?.Invoke(button);
+            mouse.MouseMove += (_, position) => MouseMove?.Invoke(position);
+            mouse.Scroll += (_, wheel) => MouseScroll?.Invoke(new System.Numerics.Vector2(wheel.X, wheel.Y));
+        }
     }
 
     private void OnFramebufferResize(Vector2D<int> size) => ResizeCanvas(size.X, size.Y);
@@ -255,6 +303,9 @@ public sealed class CanvasWindow : IDisposable
 
     private void DisposeGraphicsResources()
     {
+        _input?.Dispose();
+        _input = null;
+
         _bitmap?.Dispose();
         _bitmap = null;
         if (_gl is null)

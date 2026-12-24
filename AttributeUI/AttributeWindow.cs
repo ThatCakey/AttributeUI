@@ -1,4 +1,5 @@
 ﻿using AttributeUIRenderer;
+using Silk.NET.Input;
 using SkiaSharp;
 
 
@@ -10,6 +11,8 @@ public sealed class AttributeWindow : IDisposable
 
 	public AttributeView? _WindowView;
 
+	public InputHandler inputHandler;
+
 	public AttributeWindow(CanvasWindowOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);
@@ -17,6 +20,9 @@ public sealed class AttributeWindow : IDisposable
 		_window.NativeWindow.Load += () => Startup?.Invoke();
 		_window.NativeWindow.Update += deltaSeconds => Update?.Invoke(deltaSeconds);
 		_window.NativeWindow.Closing += () => Closing?.Invoke();
+		ForwardInputEvents();
+
+		inputHandler = new(this);
 	}
 	public AttributeWindow(CanvasWindowOptions options, AttributeView WindowView)
 	{
@@ -25,8 +31,11 @@ public sealed class AttributeWindow : IDisposable
 		_window.NativeWindow.Load += () => Startup?.Invoke();
 		_window.NativeWindow.Update += deltaSeconds => Update?.Invoke(deltaSeconds);
 		_window.NativeWindow.Closing += () => Closing?.Invoke();
+		ForwardInputEvents();
 
 		_WindowView = WindowView;
+
+		inputHandler = new(this);
 	}
 
 	#region Window lifecycle
@@ -39,6 +48,27 @@ public sealed class AttributeWindow : IDisposable
 
 	/// <summary>Raised when the window is closing.</summary>
 	public event Action? Closing;
+
+	/// <summary>Raised when a key is pressed.</summary>
+	public event Action<Key>? KeyDown;
+
+	/// <summary>Raised when a key is released.</summary>
+	public event Action<Key>? KeyUp;
+
+	/// <summary>Raised when a character is entered.</summary>
+	public event Action<char>? TextInput;
+
+	/// <summary>Raised when a mouse button is pressed.</summary>
+	public event Action<MouseButton>? MouseDown;
+
+	/// <summary>Raised when a mouse button is released.</summary>
+	public event Action<MouseButton>? MouseUp;
+
+	/// <summary>Raised when a mouse moves; coordinates are in native window units.</summary>
+	public event Action<System.Numerics.Vector2>? MouseMove;
+
+	/// <summary>Raised when a mouse wheel moves.</summary>
+	public event Action<System.Numerics.Vector2>? MouseScroll;
 
 	/// <summary>Whether the window is requesting to close.</summary>
 	public bool IsClosing => _window.IsClosing;
@@ -58,6 +88,17 @@ public sealed class AttributeWindow : IDisposable
 	public void Dispose() => _window.Dispose();
 
 	#endregion
+
+	private void ForwardInputEvents()
+	{
+		_window.KeyDown += key => KeyDown?.Invoke(key);
+		_window.KeyUp += key => KeyUp?.Invoke(key);
+		_window.TextInput += character => TextInput?.Invoke(character);
+		_window.MouseDown += button => MouseDown?.Invoke(button);
+		_window.MouseUp += button => MouseUp?.Invoke(button);
+		_window.MouseMove += position => MouseMove?.Invoke(position);
+		_window.MouseScroll += delta => MouseScroll?.Invoke(delta);
+	}
 
 	private void DrawCanvas(SKCanvas canvas, CanvasFrame frame)
 	{

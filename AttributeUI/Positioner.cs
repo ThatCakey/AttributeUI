@@ -3,13 +3,59 @@ using AttributeUIRenderer;
 
 namespace AttributeUI;
 
+public enum AnchorPoint
+{
+    TopLeft,
+    TopCenter,
+    TopRight,
+    CenterLeft,
+    Center,
+    CenterRight,
+    BottomLeft,
+    BottomCenter,
+    BottomRight
+}
+
 public class Positioner
 {
+    /// <summary>Which point on the element is placed at its calculated position.</summary>
+    public AnchorPoint Anchor { get; set; } = AnchorPoint.TopLeft;
+
     public virtual ScreenArea GetPurview(ScreenArea ParentPurview, CanvasFrame frame)
     {
         return ParentPurview;
     }
 
+    public virtual void setPosition(Vector2 position)
+    {
+
+    }
+
+    protected ScreenArea CreateAnchoredPurview(int x, int y, int width, int height)
+    {
+        (double anchorX, double anchorY) = Anchor switch
+        {
+            AnchorPoint.TopLeft => (0, 0),
+            AnchorPoint.TopCenter => (0.5, 0),
+            AnchorPoint.TopRight => (1, 0),
+            AnchorPoint.CenterLeft => (0, 0.5),
+            AnchorPoint.Center => (0.5, 0.5),
+            AnchorPoint.CenterRight => (1, 0.5),
+            AnchorPoint.BottomLeft => (0, 1),
+            AnchorPoint.BottomCenter => (0.5, 1),
+            AnchorPoint.BottomRight => (1, 1),
+            _ => throw new ArgumentOutOfRangeException(nameof(Anchor))
+        };
+
+        int left = x - Scale(width, anchorX);
+        int top = y - Scale(height, anchorY);
+        return new ScreenArea(left, top, width, height);
+    }
+
+    private static int Scale(int value, double factor)
+    {
+        return (int)Math.Round(value * factor, MidpointRounding.AwayFromZero);
+    }
 }
 
 public class Absolute : Positioner
@@ -26,17 +72,23 @@ public class Absolute : Positioner
     /// <summary>Height in design-DPI units.</summary>
     public int Height { get; set; }
 
-    public Absolute(int x = 0, int y = 0, int width = 0, int height = 0)
+    public Absolute(int x = 0, int y = 0, int width = 0, int height = 0, AnchorPoint anchor = AnchorPoint.TopLeft)
     {
         X = x;
         Y = y;
         Width = width;
         Height = height;
+        Anchor = anchor;
     }
 
     public override ScreenArea GetPurview(ScreenArea ParentPurview, CanvasFrame frame)
     {
-        return new ScreenArea(X, Y, Width, Height);
+        return CreateAnchoredPurview(X, Y, Width, Height);
+    }
+    public override void setPosition(Vector2 position)
+    {
+        X = position.X;
+        Y = position.Y;
     }
 }
 
@@ -54,21 +106,28 @@ public class Fixed : Positioner
     /// <summary>Height in design-DPI units.</summary>
     public int Height { get; set; }
 
-    public Fixed(int x = 0, int y = 0, int width = 0, int height = 0)
+    public Fixed(int x = 0, int y = 0, int width = 0, int height = 0, AnchorPoint anchor = AnchorPoint.TopLeft)
     {
         X = x;
         Y = y;
         Width = width;
         Height = height;
+        Anchor = anchor;
     }
 
     public override ScreenArea GetPurview(ScreenArea ParentPurview, CanvasFrame frame)
     {
-        return new ScreenArea(
+        return CreateAnchoredPurview(
             ParentPurview.TopLeft.X + X,
             ParentPurview.TopLeft.Y + Y,
             Width,
             Height);
+    }
+
+    public override void setPosition(Vector2 position)
+    {
+        X = position.X;
+        Y = position.Y;
     }
 }
 
@@ -86,12 +145,13 @@ public class Relative : Positioner
     /// <summary>Height as a fraction of the parent height (0 to 1 is typical).</summary>
     public double Height { get; set; }
 
-    public Relative(double x = 0, double y = 0, double width = 0, double height = 0)
+    public Relative(double x = 0, double y = 0, double width = 0, double height = 0, AnchorPoint anchor = AnchorPoint.TopLeft)
     {
         X = x;
         Y = y;
         Width = width;
         Height = height;
+        Anchor = anchor;
     }
 
     public override ScreenArea GetPurview(ScreenArea ParentPurview, CanvasFrame frame)
@@ -101,26 +161,13 @@ public class Relative : Positioner
         int width = Scale(ParentPurview.Width, Width);
         int height = Scale(ParentPurview.Height, Height);
 
-        return new ScreenArea(x, y, width, height);
+        return CreateAnchoredPurview(x, y, width, height);
     }
 
     private static int Scale(int size, double fraction)
     {
         return (int)Math.Round(size * fraction, MidpointRounding.AwayFromZero);
     }
-}
-
-public enum AnchorPoint
-{
-    TopLeft,
-    TopCenter,
-    TopRight,
-    CenterLeft,
-    Center,
-    CenterRight,
-    BottomLeft,
-    BottomCenter,
-    BottomRight
 }
 
 public class Anchored : Positioner
@@ -136,9 +183,6 @@ public class Anchored : Positioner
 
     /// <summary>Fixed height in design-DPI units.</summary>
     public int Height { get; set; }
-
-    /// <summary>Which point on this element is aligned to the requested parent position.</summary>
-    public AnchorPoint Anchor { get; set; }
 
     public Anchored(
         double x,
@@ -156,28 +200,13 @@ public class Anchored : Positioner
 
     public override ScreenArea GetPurview(ScreenArea parentPurview, CanvasFrame frame)
     {
-        (double anchorX, double anchorY) = Anchor switch
-        {
-            AnchorPoint.TopLeft => (0, 0),
-            AnchorPoint.TopCenter => (0.5, 0),
-            AnchorPoint.TopRight => (1, 0),
-            AnchorPoint.CenterLeft => (0, 0.5),
-            AnchorPoint.Center => (0.5, 0.5),
-            AnchorPoint.CenterRight => (1, 0.5),
-            AnchorPoint.BottomLeft => (0, 1),
-            AnchorPoint.BottomCenter => (0.5, 1),
-            AnchorPoint.BottomRight => (1, 1),
-            _ => throw new ArgumentOutOfRangeException(nameof(Anchor))
-        };
-
-        int x = parentPurview.TopLeft.X + Scale(parentPurview.Width, X) - Scale(Width, anchorX);
-        int y = parentPurview.TopLeft.Y + Scale(parentPurview.Height, Y) - Scale(Height, anchorY);
-
-        return new ScreenArea(x, y, Width, Height);
+        int x = parentPurview.TopLeft.X + Scale(parentPurview.Width, X);
+        int y = parentPurview.TopLeft.Y + Scale(parentPurview.Height, Y);
+        return CreateAnchoredPurview(x, y, Width, Height);
     }
 
-    private static int Scale(int value, double factor)
+    private static int Scale(int value, double fraction)
     {
-        return (int)Math.Round(value * factor, MidpointRounding.AwayFromZero);
+        return (int)Math.Round(value * fraction, MidpointRounding.AwayFromZero);
     }
 }
