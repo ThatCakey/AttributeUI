@@ -14,27 +14,27 @@ var options = new CanvasWindowOptions
 var view = new AttributeView("Window");
 view._ViewElements = new()
 {
-        //wow such ui
-        // A 500×500 dark-gray element, offset 50 pixels from the canvas origin.
-        new AttributeUIElement(
-            position: new Fixed(50, 50, 500, 500),
-            foregroundColor: SKColors.DarkGray,
-            children: new List<AttributeUIElement>
+    new AttributeUIElement(view)
+    {
+        Position = new Fixed(50, 50, 500, 500),
+        ForegroundColor = SKColors.DarkGray,
+        Children =
+        {
+            new AttributeUIElement(view)
             {
-                // Inset the child by 5% on each side, leaving 90% of the parent size.
-                new AttributeUIElement(
-                    position: new Relative(0.05, 0.05, 0.9, 0.9),
-                    children: new List<AttributeUIElement>
+                Position = new Relative(0.05, 0.05, 0.9, 0.9),
+                Children =
+                {
+                    new Panel(view)
                     {
-                        // A chartreuse panel, likewise inset within its parent.
-                        new Panel
-                        {
-                            Position = new Relative(0.05, 0.05, 0.9, 0.9),
-                            ForegroundColor = SKColors.Chartreuse
-                        }
-                    })
-            })
-    };
+                        Position = new Relative(0.05, 0.05, 0.9, 0.9),
+                        ForegroundColor = SKColors.Chartreuse
+                    }
+                }
+            }
+        }
+    }
+};
 
 using var mainWindow = new AttributeWindow(options, view);
 

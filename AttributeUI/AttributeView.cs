@@ -36,3 +36,10 @@ public class AttributeView
 
     }
 }
+
+// How to impliment a lookup system for Elements
+// 1: Element id's and direct searching
+// 2: Search/By/Path
+// impliment both on view? 
+// possibly yes cuz central location but does all element have the view? 
+// should build in parent on elements? if no parent assume managed by root? 

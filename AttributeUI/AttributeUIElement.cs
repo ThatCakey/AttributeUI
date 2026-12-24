@@ -5,18 +5,16 @@ namespace AttributeUI;
 
 public class AttributeUIElement
 {
+	public AttributeView View;
+	public AttributeUIElement? Parent;
 	public List<AttributeUIElement> Children = new();
 	public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
 	public Positioner Position = new Positioner();
 	public SKColor ForegroundColor = SKColors.Black;
 
-	public AttributeUIElement(Positioner? position = null,
-								List<AttributeUIElement>? children = null,
-								SKColor? foregroundColor = null)
+	public AttributeUIElement(AttributeView view)
 	{
-		if (children != null) Children = children;
-		if (position != null) Position = position;
-		if (foregroundColor != null) ForegroundColor = (SKColor)foregroundColor;
+		View = view;
 	}
 
 	public void UpdatePurview(ScreenArea Parent, CanvasFrame frame)
@@ -59,6 +57,10 @@ public class AttributeUIElement
 
 public class Panel : AttributeUIElement
 {
+	public Panel(AttributeView view)
+	: base(view)
+	{
+	}
 	public override void DrawElement(SKCanvas canvas, CanvasFrame frame)
 	{
 
