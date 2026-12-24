@@ -87,3 +87,40 @@ public class Panel : AttributeUIElement
 		//base.DrawElement(canvas, frame);
 	}
 }
+
+public class Text : AttributeUIElement
+{
+	public string textcontent = "";
+	public int TextSize = 24;
+	public SKTextAlign TextAlign = SKTextAlign.Left;
+	public Text(AttributeView view)
+	: base(view)
+	{
+	}
+	public override void DrawElement(SKCanvas canvas, CanvasFrame frame)
+	{
+		
+		using var titlePaint = new SKPaint
+		{
+			Color = ForegroundColor,
+			TextSize = TextSize,
+			TextAlign = TextAlign,
+			IsAntialias = true
+		};
+
+		var bounds = new SKRect(
+			Purview.TopLeft.X,
+			Purview.TopLeft.Y,
+			Purview.BottomRight.X,
+			Purview.BottomRight.Y);
+
+		canvas.DrawText(textcontent, Purview.TopLeft.X, Purview.TopLeft.Y, titlePaint);
+
+		foreach (var child in Children)
+		{
+			child.DrawElement(canvas, frame);
+		}
+
+		//base.DrawElement(canvas, frame);
+	}
+}

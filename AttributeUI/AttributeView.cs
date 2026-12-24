@@ -6,6 +6,7 @@ namespace AttributeUI;
 public class AttributeView
 {
     public readonly string _ViewName;
+    public SKColor backgroundcolor = SKColors.Black;
     public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
     public AttributeView(string ViewName)
     {
@@ -16,15 +17,7 @@ public class AttributeView
 
     public void DrawView(SKCanvas canvas, CanvasFrame frame)
     {
-        canvas.Clear(new SKColor(24, 28, 38));
-
-        using var titlePaint = new SKPaint
-        {
-            Color = SKColors.White,
-            TextSize = 24,
-            IsAntialias = true
-        };
-        canvas.DrawText($"Its the \"{_ViewName}\" view! ", 48, 76, titlePaint);
+        canvas.Clear(backgroundcolor);
 
         Purview = new ScreenArea(0, 0, frame.Width, frame.Height);
 

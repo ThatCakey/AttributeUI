@@ -14,26 +14,33 @@ var options = new CanvasWindowOptions
 var view = new AttributeView("Window");
 view._ViewElements = new()
 {
-    new AttributeUIElement(view)
-    {
-        Position = new Fixed(50, 50, 500, 500),
-        ForegroundColor = SKColors.DarkGray,
-        Children =
-        {
-            new AttributeUIElement(view)
-            {
-                Position = new Relative(0.05, 0.05, 0.9, 0.9),
-                Children =
-                {
-                    new Panel(view)
-                    {
-                        Position = new Relative(0.05, 0.05, 0.9, 0.9),
-                        ForegroundColor = SKColors.Chartreuse
+    new Panel(view){
+        ForegroundColor = SKColor.Parse("#242023"),
+        Position =  new Relative(0,0,1,1),
+        Children = {
+
+            new Panel (view){
+
+                ForegroundColor = SKColor.Parse("#2d282c"),
+                Position = new Anchored (0.5, 0.05, 800, 700, AnchorPoint.TopCenter),
+                Children = {
+                    
+                    new Text(view){
+                        ForegroundColor = SKColor.Parse("#cbbbc8"),
+                        Position = new Anchored (0.5, 0.05, 0, 200, AnchorPoint.TopCenter),
+                        textcontent = "Welcome to the sample :D",
+                        TextSize = 36,
+                        TextAlign = SKTextAlign.Center
                     }
+                    
+
                 }
+
             }
+
         }
     }
+    
 };
 
 using var mainWindow = new AttributeWindow(options, view);
