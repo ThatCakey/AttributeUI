@@ -6,6 +6,20 @@ namespace AttributeUI;
 public class AttributeUIElement
 {
 	public AttributeView View;
+	// <summary> ID of the object, will return null if none has been set.
+	public string ID
+	{
+		get {return _id;}
+		set
+		{
+			if (View.RegisterID(value, this))
+			{
+				_id = value;
+			}
+		}
+	}
+	private string? _id;
+
 	public AttributeUIElement? Parent;
 	public List<AttributeUIElement> Children = new();
 	public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));

@@ -6,6 +6,17 @@ namespace AttributeUI;
 public class AttributeView
 {
     public readonly string _ViewName;
+
+    private Dictionary<string, AttributeUIElement> _IDtable = new();
+    public bool RegisterID(string ID, AttributeUIElement element)
+    {
+        return _IDtable.TryAdd(ID, element);
+    }
+
+    // <summary> Get an element in the view that has been registered with a unique identifier
+    public AttributeUIElement? GetElementByID(string ID) =>
+        _IDtable.GetValueOrDefault(ID);
+
     public SKColor backgroundcolor = SKColors.Black;
     public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
     public AttributeView(string ViewName)

@@ -23,14 +23,14 @@ view._ViewElements = new()
             new Panel (view){
 
                 ForegroundColor = SKColor.Parse("#2d282c"),
-                Position = new Anchored (0.5, 0.05, 800, 700, AnchorPoint.TopCenter),
+                Position = new Relative (0.5, 0.05, 0.7, 0.7, AnchorPoint.TopCenter),
                 Children = {
 
                     new Text(view){
                         ForegroundColor = SKColor.Parse("#e7e7e7"),
-                        Position = new Anchored (0.5, 0.05, 500, 500, AnchorPoint.TopCenter),
-                        textcontent = "Welcome to the sample :D its pretty damn cool actually and now the text can wrap around the bounds",
-                        TextSize = 36,
+                        Position = new Relative (0, 0, 1, 1, AnchorPoint.TopLeft),
+                        textcontent = "Welcome to the sample :D Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+                        TextSize = 24,
                         TextAlign = SKTextAlign.Left
                     }
 
@@ -45,7 +45,8 @@ view._ViewElements = new()
     new (view)
     {
         Position = new Absolute(100,100,10,10,AnchorPoint.Center),
-        ForegroundColor = SKColor.Parse("#ff0000")
+        ForegroundColor = SKColor.Parse("#ff0000"),
+        ID = "Pointer"
     }
 
 };
@@ -62,22 +63,25 @@ mainWindow.Update += deltaSeconds =>
     // Update application/UI state here. Keep this callback short.
     view._ViewElements[1].Position.setPosition(mainWindow.inputHandler.mouseposition);
     
+    if(view.GetElementByID("Pointer") == null) return;
+
     if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Left))
     {
-        view._ViewElements[1].ForegroundColor = SKColor.Parse("#ff0000");
+        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#ff0000");
     }
     else if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Right))
     {
-        view._ViewElements[1].ForegroundColor = SKColor.Parse("#00ff1e");
+        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#00ff1e");
     }
     else if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Middle))
     {
-        view._ViewElements[1].ForegroundColor = SKColor.Parse("#3c00ff");
+        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#3c00ff");
     }
     else
     {
-        view._ViewElements[1].ForegroundColor = SKColor.Parse("#cbbbc8");
+        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#cbbbc8");
     }
+    
 };
 
 mainWindow.Closing += () => Console.WriteLine("Canvas window closed.");
