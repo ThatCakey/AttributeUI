@@ -1,6 +1,7 @@
 ﻿using AttributeUI;
 using SkiaSharp;
 using AttributeUIRenderer;
+using Silk.NET.Input;
 
 var options = new CanvasWindowOptions
 {
@@ -60,9 +61,23 @@ mainWindow.Update += deltaSeconds =>
 {
     // Update application/UI state here. Keep this callback short.
     view._ViewElements[1].Position.setPosition(mainWindow.inputHandler.mouseposition);
-    view._ViewElements[1].ForegroundColor = mainWindow.inputHandler.IsMouseButtonDown(0) 
-        ? SKColor.Parse("#ff0000") // pressed
-        : SKColor.Parse("#cbbbc8"); // not pressed
+    
+    if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Left))
+    {
+        view._ViewElements[1].ForegroundColor = SKColor.Parse("#ff0000");
+    }
+    else if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Right))
+    {
+        view._ViewElements[1].ForegroundColor = SKColor.Parse("#00ff1e");
+    }
+    else if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Middle))
+    {
+        view._ViewElements[1].ForegroundColor = SKColor.Parse("#3c00ff");
+    }
+    else
+    {
+        view._ViewElements[1].ForegroundColor = SKColor.Parse("#cbbbc8");
+    }
 };
 
 mainWindow.Closing += () => Console.WriteLine("Canvas window closed.");
