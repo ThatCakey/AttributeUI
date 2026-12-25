@@ -26,11 +26,11 @@ view._ViewElements = new()
                 Children = {
 
                     new Text(view){
-                        ForegroundColor = SKColor.Parse("#cbbbc8"),
-                        Position = new Anchored (0.5, 0.05, 0, 200, AnchorPoint.TopCenter),
-                        textcontent = "Welcome to the sample :D",
+                        ForegroundColor = SKColor.Parse("#e7e7e7"),
+                        Position = new Anchored (0.5, 0.05, 500, 500, AnchorPoint.TopCenter),
+                        textcontent = "Welcome to the sample :D its pretty damn cool actually and now the text can wrap around the bounds",
                         TextSize = 36,
-                        TextAlign = SKTextAlign.Center
+                        TextAlign = SKTextAlign.Left
                     }
 
 
@@ -43,7 +43,7 @@ view._ViewElements = new()
 
     new (view)
     {
-        Position = new Absolute(100,100,50,50,AnchorPoint.Center),
+        Position = new Absolute(100,100,10,10,AnchorPoint.Center),
         ForegroundColor = SKColor.Parse("#ff0000")
     }
 

@@ -114,7 +114,19 @@ public class Text : AttributeUIElement
 			Purview.BottomRight.X,
 			Purview.BottomRight.Y);
 
-		canvas.DrawText(textcontent, Purview.TopLeft.X, Purview.TopLeft.Y, titlePaint);
+		float availableWidth = bounds.Width;
+    	float lineHeight = TextSize * 1.25f;
+    	float x = bounds.Left;
+    	float y = bounds.Top - titlePaint.FontMetrics.Ascent;
+
+    	foreach (string line in WrapText(titlePaint, textcontent, availableWidth))
+    	{
+        	if (y - titlePaint.FontMetrics.Ascent > bounds.Bottom)
+            	break;
+
+        	canvas.DrawText(line, x, y, titlePaint);
+        	y += lineHeight;
+    	}
 
 		foreach (var child in Children)
 		{
@@ -123,4 +135,35 @@ public class Text : AttributeUIElement
 
 		//base.DrawElement(canvas, frame);
 	}
+
+	private static List<string> WrapText(SKPaint paint, string text, float maxWidth)
+{
+    var lines = new List<string>();
+    var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var currentLine = "";
+
+    foreach (var word in words)
+    {
+        string candidate = string.IsNullOrEmpty(currentLine)
+            ? word
+            : $"{currentLine} {word}";
+
+        if (paint.MeasureText(candidate) <= maxWidth)
+        {
+            currentLine = candidate;
+        }
+        else
+        {
+            if (!string.IsNullOrEmpty(currentLine))
+                lines.Add(currentLine);
+
+            currentLine = word;
+        }
+    }
+
+    if (!string.IsNullOrEmpty(currentLine))
+        lines.Add(currentLine);
+
+    return lines;
+}
 }
