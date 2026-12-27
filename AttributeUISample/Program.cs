@@ -65,23 +65,25 @@ mainWindow.Update += deltaSeconds =>
     // Update application/UI state here. Keep this callback short.
     view._ViewElements[1].Position.setPosition(mainWindow.inputHandler.mouseposition);
     
-    if(view.GetElementByID("Pointer") == null) return;
+    var pointer = view.GetElementByID("Pointer");
+
+    if(pointer == null) return;
 
     if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Left))
     {
-        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#ff0000");
+        pointer.ForegroundColor = SKColor.Parse("#ff0000");
     }
     else if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Right))
     {
-        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#00ff1e");
+        pointer.ForegroundColor = SKColor.Parse("#00ff1e");
     }
     else if (mainWindow.inputHandler.IsMouseButtonDown(MouseButton.Middle))
     {
-        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#3c00ff");
+        pointer.ForegroundColor = SKColor.Parse("#3c00ff");
     }
     else
     {
-        view.GetElementByID("Pointer").ForegroundColor = SKColor.Parse("#cbbbc8");
+        pointer.ForegroundColor = SKColor.Parse("#cbbbc8");
     }
     
 };
