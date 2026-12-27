@@ -23,7 +23,9 @@ view._ViewElements = new()
             new Panel (view){
 
                 ForegroundColor = SKColor.Parse("#2d282c"),
-                Position = new Relative (0.5, 0.05, 0.7, 0.7, AnchorPoint.TopCenter),
+                Position = new UniversalPositioner (Length.Fixed(50), Length.Fixed(50), 
+                                                    Length.SubtractFromParent(100), Length.SubtractFromParent(100), 
+                                                    AnchorPoint.TopLeft),
                 Children = {
 
                     new Text(view){

@@ -16,6 +16,43 @@ public enum AnchorPoint
     BottomRight
 }
 
+public enum LengthMode
+{
+    Fixed,
+    Relative,
+    SubtractFromParent
+}
+
+/// <summary>A fixed value, a fraction of a parent dimension, or a value subtracted from it.</summary>
+public readonly record struct Length(double Value, LengthMode Mode)
+{
+    public Length(double value, bool isRelative)
+        : this(value, isRelative ? LengthMode.Relative : LengthMode.Fixed)
+    {
+    }
+
+    public bool IsRelative => Mode == LengthMode.Relative;
+
+    public static Length Fixed(double value) => new(value, LengthMode.Fixed);
+
+    public static Length Relative(double fraction) => new(fraction, LengthMode.Relative);
+
+    public static Length SubtractFromParent(double amount) => new(amount, LengthMode.SubtractFromParent);
+
+    public int Resolve(int parentSize)
+    {
+        double resolved = Mode switch
+        {
+            LengthMode.Fixed => Value,
+            LengthMode.Relative => parentSize * Value,
+            LengthMode.SubtractFromParent => parentSize - Value,
+            _ => throw new ArgumentOutOfRangeException(nameof(Mode))
+        };
+
+        return (int)Math.Round(resolved, MidpointRounding.AwayFromZero);
+    }
+}
+
 public class Positioner
 {
     /// <summary>Which point on the element is placed at its calculated position.</summary>
@@ -208,5 +245,52 @@ public class Anchored : Positioner
     private static int Scale(int value, double fraction)
     {
         return (int)Math.Round(value * fraction, MidpointRounding.AwayFromZero);
+    }
+}
+
+/// <summary>A positioner whose coordinates and dimensions can each be fixed or relative.</summary>
+public class UniversalPositioner : Positioner
+{
+    /// <summary>Horizontal offset from the parent area's left edge.</summary>
+    public Length X { get; set; }
+
+    /// <summary>Vertical offset from the parent area's top edge.</summary>
+    public Length Y { get; set; }
+
+    /// <summary>Width, either fixed or relative to the parent width.</summary>
+    public Length Width { get; set; }
+
+    /// <summary>Height, either fixed or relative to the parent height.</summary>
+    public Length Height { get; set; }
+
+    public UniversalPositioner(
+        Length x = default,
+        Length y = default,
+        Length width = default,
+        Length height = default,
+        AnchorPoint anchor = AnchorPoint.TopLeft)
+    {
+        X = x;
+        Y = y;
+        Width = width;
+        Height = height;
+        Anchor = anchor;
+    }
+
+    public override ScreenArea GetPurview(ScreenArea parentPurview, CanvasFrame frame)
+    {
+        int x = parentPurview.TopLeft.X + X.Resolve(parentPurview.Width);
+        int y = parentPurview.TopLeft.Y + Y.Resolve(parentPurview.Height);
+        int width = Width.Resolve(parentPurview.Width);
+        int height = Height.Resolve(parentPurview.Height);
+
+        return CreateAnchoredPurview(x, y, width, height);
+    }
+
+    public override void setPosition(Vector2 position)
+    {
+        // Dragging specifies concrete coordinates, so switch the position to fixed values.
+        X = Length.Fixed(position.X);
+        Y = Length.Fixed(position.Y);
     }
 }
