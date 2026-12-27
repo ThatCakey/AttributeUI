@@ -5,27 +5,86 @@ namespace AttributeUI;
 
 public class AttributeView
 {
+
+    //class structure plan
+
+    //contructor variables
     public readonly string _ViewName;
-
-    private Dictionary<string, AttributeUIElement> _IDtable = new();
-    public bool RegisterID(string ID, AttributeUIElement element)
-    {
-        return _IDtable.TryAdd(ID, element);
-    }
-
-    // <summary> Get an element in the view that has been registered with a unique identifier
-    public AttributeUIElement? GetElementByID(string ID) =>
-        _IDtable.GetValueOrDefault(ID);
-
-    public SKColor backgroundcolor = SKColors.Black;
-    public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
     public AttributeView(string ViewName)
     {
         _ViewName = ViewName;
     }
 
+    //other varibles
+
+    public SKColor backgroundcolor = SKColors.Black;
+    public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
     public List<AttributeUIElement> _ViewElements = new();
 
+    //smart variables + tooling
+
+    #region ID
+    private Dictionary<string, AttributeUIElement> _IDtable = new();
+    public bool RegisterID(string ID, AttributeUIElement element, string oldID)
+    {
+        var attempt = _IDtable.TryAdd(ID, element);
+
+        if (!string.IsNullOrEmpty(oldID) && oldID != ID && attempt)
+            _IDtable.Remove(oldID);
+
+        return attempt;
+    }
+    // <summary> Get an element in the view that has been registered with a unique identifier
+    public AttributeUIElement? GetElementByID(string ID) => _IDtable.GetValueOrDefault(ID);
+
+    #endregion
+    #region PathLookup
+    private Dictionary<string, AttributeUIElement> _PathTable = new();
+
+    // <summary> Get an element in the view by its path from root
+    public AttributeUIElement? GetElementByPath(string Path)
+    {
+        AttributeUIElement? Element;
+
+        try
+        {
+            if (!_PathTable.TryGetValue(Path, out Element))
+            {
+                RebuildTable();
+
+                if (!_PathTable.TryGetValue(Path, out Element))
+                    throw new ArgumentException($"No element exists at path '{Path}'.", nameof(Path));
+            }
+
+            return Element;
+        }
+        catch
+        {
+            Console.WriteLine("oopsie woopsie that doesnt exist...");
+        }
+
+        return new(this);
+    }
+    public void RegisterPath(string path, AttributeUIElement element)
+    {
+        var attempt = _PathTable.TryAdd(path, element);
+    }
+    private void RebuildTable()
+    {
+        _PathTable = new();
+
+        foreach (var child in _ViewElements)
+        {
+            child.RegisterPath("/");
+        }
+
+    }
+
+
+    #endregion
+
+    //private functions
+    //public functions
     public void DrawView(SKCanvas canvas, CanvasFrame frame)
     {
         canvas.Clear(backgroundcolor);

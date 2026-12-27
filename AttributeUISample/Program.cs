@@ -58,6 +58,7 @@ using var mainWindow = new AttributeWindow(options, view);
 mainWindow.Startup += () =>
 {
     Console.WriteLine("Canvas window started.");
+    view.GetElementByPath("/panel/panel/text/panel").ForegroundColor = SKColor.Parse("#ff00ff");
 };
 
 mainWindow.Update += deltaSeconds =>
