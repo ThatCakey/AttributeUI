@@ -54,13 +54,19 @@ public class AttributeUIElement
 
 	public void RegisterPath(string ParentPath)
 	{
-		string path = $"{ParentPath.TrimEnd('/')}/{this.ToString().ToLowerInvariant()}";
-		
+		string path = $"{ParentPath.TrimEnd('/')}";
+
 		View.RegisterPath(path, this);
 
+		path += $"/{this.ToString().ToLowerInvariant()}";
+
+		View.RegisterPath(path, this);
+
+		int ChildNum = 0;
 		foreach (var child in Children)
 		{
-			child.RegisterPath(path);
+			child.RegisterPath(path + $"[{ChildNum}]");
+			ChildNum++;
 		}
 	}
 

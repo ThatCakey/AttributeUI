@@ -42,7 +42,7 @@ public class AttributeView
     private Dictionary<string, AttributeUIElement> _PathTable = new();
 
     // <summary> Get an element in the view by its path from root
-    public AttributeUIElement? GetElementByPath(string Path)
+    public AttributeUIElement GetElementByPath(string Path)
     {
         AttributeUIElement? Element;
 
@@ -73,9 +73,11 @@ public class AttributeView
     {
         _PathTable = new();
 
+        int ChildNum = 0;
         foreach (var child in _ViewElements)
         {
-            child.RegisterPath("/");
+            child.RegisterPath($"[{ChildNum}]/");
+            ChildNum++;
         }
 
     }
