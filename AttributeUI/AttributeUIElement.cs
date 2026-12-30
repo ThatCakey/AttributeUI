@@ -15,7 +15,30 @@ public class AttributeUIElement
 	}
 
 	// Other variables
-	public AttributeUIElement? Parent;
+	public AttributeUIElement? Parent
+	{
+		get
+		{
+			if (_Parent == null)
+			{
+				// Build the element paths lazily before resolving this element's parent.
+				if (string.IsNullOrEmpty(_Path))
+					View.RebuildPathTable();
+
+				if (!string.IsNullOrEmpty(_ParentPath)
+					&& !View.TryGetRegisteredPath(_ParentPath, out _Parent))
+				{
+					View.RebuildPathTable();
+					View.TryGetRegisteredPath(_ParentPath, out _Parent);
+				}
+			}
+
+			return _Parent;
+		}
+	}
+	public AttributeUIElement? _Parent;
+	private string? _Path;
+	private string? _ParentPath;
 	public List<AttributeUIElement> Children = new();
 	public ScreenArea Purview = new(new Vector2(0, 0), new Vector2(0, 0));
 	public Positioner Position = new Positioner();
@@ -52,21 +75,22 @@ public class AttributeUIElement
 		}
 	}
 
-	public void RegisterPath(string ParentPath)
+	internal void RegisterPath(string? parentPath, int index, AttributeUIElement? parent)
 	{
-		string path = $"{ParentPath.TrimEnd('/')}";
+		string typeName = ToString().ToLowerInvariant();
+		string indexedPath = parentPath is null
+			? $"[{index}]"
+			: $"{parentPath}[{index}]";
+		_Path = $"{indexedPath}/{typeName}";
+		_ParentPath = parent?._Path;
+		_Parent = null;
 
-		View.RegisterPath(path, this);
+		View.RegisterPath(indexedPath, this);
+		View.RegisterPath(_Path, this);
 
-		path += $"/{this.ToString().ToLowerInvariant()}";
-
-		View.RegisterPath(path, this);
-
-		int ChildNum = 0;
-		foreach (var child in Children)
+		for (int childIndex = 0; childIndex < Children.Count; childIndex++)
 		{
-			child.RegisterPath(path + $"[{ChildNum}]");
-			ChildNum++;
+			Children[childIndex].RegisterPath(_Path, childIndex, this);
 		}
 	}
 

@@ -44,42 +44,34 @@ public class AttributeView
     // <summary> Get an element in the view by its path from root
     public AttributeUIElement GetElementByPath(string Path)
     {
-        AttributeUIElement? Element;
+        if (_PathTable.TryGetValue(Path, out AttributeUIElement? element) && element is not null)
+            return element;
 
-        try
-        {
-            if (!_PathTable.TryGetValue(Path, out Element))
-            {
-                RebuildTable();
+        RebuildPathTable();
+        if (_PathTable.TryGetValue(Path, out element) && element is not null)
+            return element;
 
-                if (!_PathTable.TryGetValue(Path, out Element))
-                    throw new ArgumentException($"No element exists at path '{Path}'.", nameof(Path));
-            }
-
-            return Element;
-        }
-        catch
-        {
-            Console.WriteLine("oopsie woopsie that doesnt exist...");
-        }
-
-        return new(this);
+        Console.WriteLine($"No element exists at path '{Path}'.");
+        return new AttributeUIElement(this);
     }
     public void RegisterPath(string path, AttributeUIElement element)
     {
-        var attempt = _PathTable.TryAdd(path, element);
+        _PathTable[path] = element;
     }
-    private void RebuildTable()
+
+    internal bool TryGetRegisteredPath(string path, out AttributeUIElement? element)
+    {
+        return _PathTable.TryGetValue(path, out element);
+    }
+
+    internal void RebuildPathTable()
     {
         _PathTable = new();
 
-        int ChildNum = 0;
-        foreach (var child in _ViewElements)
+        for (int index = 0; index < _ViewElements.Count; index++)
         {
-            child.RegisterPath($"[{ChildNum}]/");
-            ChildNum++;
+            _ViewElements[index].RegisterPath(null, index, null);
         }
-
     }
 
 
@@ -102,9 +94,3 @@ public class AttributeView
     }
 }
 
-// How to impliment a lookup system for Elements
-// 1: Element id's and direct searching
-// 2: Search/By/Path
-// impliment both on view? 
-// possibly yes cuz central location but does all element have the view? 
-// should build in parent on elements? if no parent assume managed by root? 
